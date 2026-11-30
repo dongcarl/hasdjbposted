@@ -295,7 +295,7 @@ def render(config: dict, result: dict) -> dict:
     blog_link = f'<a href="{esc(config["blog_url"])}">{esc(blog_host)}</a>'
 
     if state == "yes":
-        answer, verdict = "Yes.", "djb has posted about the lattice paper."
+        answer, verdict = "djb has posted.", "djb has posted about the lattice paper."
         first = result["matches"][0]
         took = duration((first["published_at"] - leaked_at).total_seconds())
         facts = [f"It took {took} from the moment the paper's title got out.", f"{first['words']:,} words."]
@@ -307,16 +307,17 @@ def render(config: dict, result: dict) -> dict:
             + f'\n<p>{" ".join(esc(f) for f in facts)}</p>'
         )
     elif state == "else":
-        answer, verdict = "No.", "djb has not posted about the lattice paper yet."
+        answer = "djb has posted about something else."
+        verdict = "djb has not posted about the lattice paper yet."
         others = [p["entry"] for p in result["posts"]]
         noun = "entry" if len(others) == 1 else "entries"
         detail = (
-            f"<p>He has posted since the paper's title got out, though. "
-            f"The new {noun} on {blog_link}, about something else:</p>\n"
+            f"<p>Not about the lattice paper yet. The new {noun} on {blog_link} "
+            f"since the paper's title got out:</p>\n"
             + entry_table(config, others)
         )
     else:
-        answer, verdict = "No.", "djb has not posted about the lattice paper yet."
+        answer, verdict = "djb has not posted yet.", "djb has not posted about the lattice paper yet."
         ago = (today - newest.date).days
         detail = (
             f"<p>The newest entry on {blog_link} is still the one from {days(ago)} ago:</p>\n"
@@ -363,7 +364,8 @@ def render(config: dict, result: dict) -> dict:
         "known_count": str(result["known_count"]),
         "leaked_text": leaked_at.strftime("%Y.%m.%d at %H:%M UTC"),
         "blog_url": esc(config["blog_url"]),
-        "og_image": "og-yes.png" if state == "yes" else "og-no.png",
+        "og_image": f"og-{state}.png",
+        "site_host": esc(re.sub(r"^https?://|/$", "", config["base_url"])),
         "paper_title": esc(config["paper_title"]),
         "paper_title_sha256": esc(config["paper_title_sha256"]),
         "check_minutes": esc(config["check_minutes"]),

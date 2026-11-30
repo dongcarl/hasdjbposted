@@ -196,8 +196,9 @@ class RenderTest(unittest.TestCase):
 
     def test_no(self):
         page, status = self.build(Blog(self))
-        self.assertIn('<p class="answer">No.</p>', page)
-        self.assertIn("<title>No. Has djb posted", page)
+        self.assertIn('<h1 class="answer">djb has not posted yet.</h1>', page)
+        self.assertIn("<title>djb has not posted yet.</title>", page)
+        self.assertIn("og-no.png", page)
         self.assertIn("Still waiting", page)
         self.assertIn('<a href="https://blog.cr.yp.to/20251004-weakened.html">raising the alarm</a>', page)
         self.assertIn('href="https://blog.cr.yp.to/20260630-risk.html">riskier than advertised</a>', page)
@@ -210,7 +211,7 @@ class RenderTest(unittest.TestCase):
         blog = Blog(self).add("20261202-test.html", "2026.12.02", "A test entry about lattices:", "Rings. #lattices",
                               "cyclotomic " * 3, pub_date="02 Dec 2026 15:10:00 -0000")
         page, status = self.build(blog)
-        self.assertIn('<p class="answer">Yes.</p>', page)
+        self.assertIn('<h1 class="answer">djb has posted.</h1>', page)
         self.assertIn("It took 2 days, 3 hours from the moment", page)
         self.assertIn("“Cyclotomic” appears 3 times.", page)
         self.assertIn("og-yes.png", page)
@@ -221,8 +222,9 @@ class RenderTest(unittest.TestCase):
     def test_else(self):
         blog = Blog(self).add("20261201-test.html", "2026.12.01", "A test entry about compilers:", "Nothing.", "Body.")
         page, status = self.build(blog)
-        self.assertIn('<p class="answer">No.</p>', page)
-        self.assertIn("about something else", page)
+        self.assertIn('<h1 class="answer">djb has posted about something else.</h1>', page)
+        self.assertIn("Not about the lattice paper yet.", page)
+        self.assertIn("og-else.png", page)
         self.assertEqual(status["state"], "else")
 
     def test_blog_text_is_escaped(self):

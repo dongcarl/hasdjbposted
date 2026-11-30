@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{answer}} Has djb posted about the lattice paper yet?</title>
+<title>{{answer}}</title>
 <meta name="description" content="{{verdict}} This page reads blog.cr.yp.to every {{check_minutes}} minutes so you don't have to.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{base_url}}/">
-<meta property="og:title" content="Has djb posted about the lattice paper yet? {{answer}}">
-<meta property="og:description" content="This page reads blog.cr.yp.to every {{check_minutes}} minutes so you don't have to.">
+<meta property="og:title" content="{{answer}}">
+<meta property="og:description" content="Has djb posted about the lattice paper yet? This page reads blog.cr.yp.to every {{check_minutes}} minutes so you don't have to.">
 <meta property="og:image" content="{{base_url}}/{{og_image}}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='{{icon_color}}'/><text x='16' y='23' font-family='Arial,sans-serif' font-size='20' font-weight='700' text-anchor='middle' fill='white'>{{icon_letter}}</text></svg>">
@@ -46,7 +46,7 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans", "DejaVu Sans", Arial, sans-serif;
   line-height: 1.6;
 }
-h1 { font-size: 1.5em; line-height: 1.3; margin: .67em 0; }
+.site { font-weight: 700; margin: .67em 0; }
 h2 { font-size: 1.3em; line-height: 1.3; margin: 1em 0 .5em; }
 hr { border: 0; border-top: 1px solid var(--rule); margin: 1rem 0; }
 a { color: var(--link); }
@@ -55,12 +55,14 @@ table a { text-decoration: none; }
 table a:hover { text-decoration: underline; }
 .answer {
   font-weight: 900;
-  font-size: clamp(7rem, 36vw, 20rem);
-  line-height: .8;
-  letter-spacing: -.05em;
-  margin: .12em 0 .14em -.05em;
+  font-size: clamp(3.4rem, 16.5vw, 7.9rem);
+  line-height: .92;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+  margin: .22em 0 .26em -.03em;
 }
-[data-state="yes"] .answer { color: var(--yes); margin-left: -.02em; }
+[data-state="else"] .answer { font-size: clamp(2.6rem, 12.5vw, 6.4rem); }
+[data-state="yes"] .answer { color: var(--yes); font-size: clamp(4.4rem, 21vw, 10.5rem); }
 .entries td { padding: 0 0 .4em; }
 .tags { color: var(--muted); }
 .waits td { vertical-align: baseline; padding: 0 0 .65em; }
@@ -93,8 +95,9 @@ pre {
 </style>
 </head>
 <body>
-<h1>Has djb posted about the lattice paper yet?</h1>
+<p class="site">{{site_host}}</p>
 <hr>
+<h1 class="answer">{{answer}}</h1>
 <p>
 djb has spent over a year warning that ML-KEM's lattices are
 <a href="{{blog_url}}20260630-risk.html">riskier than advertised</a>, and
@@ -102,7 +105,6 @@ djb has spent over a year warning that ML-KEM's lattices are
 to push for ML-KEM without an elliptic-curve backup.
 Now a <a href="#paper">paper</a> on quantum algorithms for exactly those lattices is coming.
 </p>
-<p class="answer">{{answer}}</p>
 {{detail}}
 <p class="checked">
 This is not D. J. Bernstein's weblog. His is at {{blog_link}};

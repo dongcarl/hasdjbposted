@@ -7,15 +7,16 @@ A one-page site that answers that question by reading the index of
 
 `check.py` reads the blog's index and compares it with `known-posts.txt`, the
 47 entries that existed when the paper's title got out. Every entry not in that
-list is new, whatever date it carries. A new entry makes the answer **Yes** if
+list is new, whatever date it carries. A new entry makes the answer "djb has
+posted." if
 
 - its text names the paper (Anthropic, quasi-polynomial, power-of-two
   cyclotomic), or
 - its title, subtitle or tags are about lattices (lattice, Kyber, ML-KEM,
   ML-DSA, Falcon, NTRU, cyclotomic).
 
-Any other new entry leaves the answer at **No** and is listed as "about
-something else".
+Any other new entry changes the answer to "djb has posted about something
+else."
 
 If the blog cannot be read, or its index no longer parses, the script exits
 with an error and leaves the published page alone. The page then says the
@@ -44,13 +45,14 @@ where the clock on the page starts.
 
 ## Link preview images
 
-`static/og-no.png` and `static/og-yes.png` are screenshots of `og.html`:
+`static/og-no.png`, `static/og-else.png` and `static/og-yes.png` are
+screenshots of `og.html`, one per answer:
 
 ```sh
-chrome --headless=new --hide-scrollbars --window-size=1200,630 \
-  --screenshot=static/og-no.png "file://$PWD/og.html#no"
-chrome --headless=new --hide-scrollbars --window-size=1200,630 \
-  --screenshot=static/og-yes.png "file://$PWD/og.html#yes"
+for state in no else yes; do
+  chrome --headless=new --hide-scrollbars --window-size=1200,630 \
+    --screenshot=static/og-$state.png "file://$PWD/og.html#$state"
+done
 ```
 
 ## Deploying
