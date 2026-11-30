@@ -1,8 +1,13 @@
 name: check
 
 on:
+  # GitHub's own scheduler did not start a single run in this repository's
+  # first hours, so an outside timer sends a "check" event every 10 minutes.
+  # The schedule stays as a second source, off the round minutes where
+  # GitHub's scheduler is busiest.
+  repository_dispatch:
+    types: [check]
   schedule:
-    # Off the round minutes, where GitHub's scheduler is busiest and drops runs.
     - cron: "7-59/10 * * * *"
   push:
     branches: [main]
@@ -23,11 +28,11 @@ jobs:
     timeout-minutes: 5
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: https://hasdjbposted.com/
     steps:
       - uses: actions/checkout@v7
       - name: Test
-        if: github.event_name != 'schedule'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: python3 -m unittest discover -s tests
       # A failed check fails the job here, so the last published answer stays up.
       - name: Read the blog and build the page
@@ -36,5 +41,16 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+      # The upload above is sometimes not visible to the deploy step yet
+      # ("No artifacts named github-pages were found"), so try twice. Re-running
+      # the whole job does not help: it uploads a second artifact, which the
+      # deploy step refuses.
       - id: deploy
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - name: Wait before the second try
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - name: Deploy, second try
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5

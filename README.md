@@ -57,6 +57,12 @@ done
 
 ## Deploying
 
-`.github/workflows/check.yml` runs the check every 10 minutes and publishes
-`dist/` to GitHub Pages. GitHub may start scheduled runs late, and it switches
-schedules off in a repository that has seen no activity for 60 days.
+`.github/workflows/check.yml` runs the check and publishes `dist/` to GitHub
+Pages. Two things start it every 10 minutes:
+
+- a timer outside GitHub that sends a `repository_dispatch` event of type
+  `check` (`POST /repos/OWNER/REPO/dispatches`, which needs a token with
+  write access to the repository's contents), and
+- GitHub's own schedule, which by itself proved unreliable: it may start runs
+  late or not at all, and it is switched off in a repository that has seen no
+  activity for 60 days.
