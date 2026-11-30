@@ -1,0 +1,13 @@
+{
+  "base_url": "https://hasdjbposted.com",
+  "source_url": "",
+  "blog_url": "https://blog.cr.yp.to/",
+  "check_minutes": 10,
+  "leaked_at": "2026-11-30T12:10:00Z",
+  "paper_title": "Quasi-polynomial quantum algorithms for integral lattices and module lattices of small rank over power-of-two cyclotomic rings",
+  "paper_title_sha256": "cfbaf75b3a174da179befb0af94421f60a2cdfcf94b24ab1aa565978d6f335a4",
+  "notes": {
+    "20140213-ideal.html": "It ends by proposing NTRU Prime, “for eliminating the structures that I find worrisome in existing ideal-lattice-based encryption systems.”"
+  },
+  "overrides": {}
+}

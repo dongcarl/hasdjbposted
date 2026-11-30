@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- The link preview image. Open as og.html#no or og.html#yes at 1200x630; see README. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #fff; color: #111; }
+body { font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans", Arial, sans-serif; position: relative; }
+h1 { position: absolute; top: 44px; left: 64px; margin: 0; font-size: 44px; line-height: 1.2; }
+.answer {
+  position: absolute;
+  left: 46px;
+  bottom: 96px;
+  margin: 0;
+  font-weight: 900;
+  font-size: 430px;
+  line-height: .8;
+  letter-spacing: -.05em;
+}
+.yes .answer { color: #0a7a2f; left: 56px; }
+.foot { position: absolute; left: 64px; bottom: 36px; margin: 0; font-size: 26px; color: #6b6b6b; }
+</style>
+</head>
+<body>
+<h1>Has djb posted about the lattice paper yet?</h1>
+<p class="answer" id="answer">No.</p>
+<p class="foot">Reading blog.cr.yp.to every 10 minutes so you don't have to.</p>
+<script>
+if (location.hash === '#yes') {
+  document.body.className = 'yes';
+  document.getElementById('answer').textContent = 'Yes.';
+}
+</script>
+</body>
+</html>
