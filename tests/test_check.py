@@ -199,6 +199,10 @@ class RenderTest(unittest.TestCase):
         self.assertIn('<p class="answer">No.</p>', page)
         self.assertIn("<title>No. Has djb posted", page)
         self.assertIn("Still waiting", page)
+        self.assertIn('<a href="https://blog.cr.yp.to/20251004-weakened.html">raising the alarm</a>', page)
+        self.assertIn('href="https://blog.cr.yp.to/20260630-risk.html">riskier than advertised</a>', page)
+        self.assertIn("rank &gt;=2 module structure", page)
+        self.assertIn("It ends by proposing NTRU Prime", page)
         self.assertNotIn("{{", page)
         self.assertEqual(status["state"], "no")
 

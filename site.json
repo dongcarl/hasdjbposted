@@ -7,6 +7,7 @@
   "paper_title": "Quasi-polynomial quantum algorithms for integral lattices and module lattices of small rank over power-of-two cyclotomic rings",
   "paper_title_sha256": "cfbaf75b3a174da179befb0af94421f60a2cdfcf94b24ab1aa565978d6f335a4",
   "notes": {
+    "20260630-risk.html": "It answers a claim, made in defence of using ML-KEM without an elliptic-curve layer, that “there is no known cryptanalysis currently exploiting rank >=2 module structure at these parameters that performs better than generic lattice reduction.”",
     "20140213-ideal.html": "It ends by proposing NTRU Prime, “for eliminating the structures that I find worrisome in existing ideal-lattice-based encryption systems.”"
   },
   "overrides": {}

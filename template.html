@@ -95,6 +95,13 @@ pre {
 <body>
 <h1>Has djb posted about the lattice paper yet?</h1>
 <hr>
+<p>
+djb has spent over a year warning that ML-KEM's lattices are
+<a href="{{blog_url}}20260630-risk.html">riskier than advertised</a>, and
+<a href="{{blog_url}}20251004-weakened.html">raising the alarm</a> about efforts within standards bodies
+to push for ML-KEM without an elliptic-curve backup.
+Now a <a href="#paper">paper</a> on quantum algorithms for exactly those lattices is coming.
+</p>
 <p class="answer">{{answer}}</p>
 {{detail}}
 <p class="checked">
@@ -105,7 +112,7 @@ Last look: <time id="checked" datetime="{{checked_iso}}">{{checked_text}}</time>
 </p>
 <hr>
 {{waits}}
-<h2>The paper</h2>
+<h2 id="paper">The paper</h2>
 <p>
 Charles Hoskinson posted the SHA-256 hash of the title of an unpublished paper.
 Hours later, on {{leaked_text}}, Michael Debono posted a title with exactly that hash:

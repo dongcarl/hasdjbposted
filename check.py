@@ -334,14 +334,16 @@ def render(config: dict, result: dict) -> dict:
             f"since his last entry of any kind. The longest gap on record is {days(result['longest_gap'])}.",
         ))
         last, first = result["last_lattice"], result["first_lattice"]
+        notes = config.get("notes") or {}
+
+        def with_note(e: Entry) -> str:
+            note = notes.get(e.slug, "")
+            return entry_html(config, e) + (f" {esc(note)}" if note else "")
+
         if last:
-            rows.append((days((today - last.date).days), f"since his last entry on lattices: {entry_html(config, last)}"))
+            rows.append((days((today - last.date).days), f"since his last entry on lattices: {with_note(last)}"))
         if first and first != last:
-            note = (config.get("notes") or {}).get(first.slug, "")
-            rows.append((
-                days((today - first.date).days),
-                f"since his first: {entry_html(config, first)}" + (f" {esc(note)}" if note else ""),
-            ))
+            rows.append((days((today - first.date).days), f"since his first: {with_note(first)}"))
         body = "\n".join(f'<tr><td class="num">{num}</td><td>{label}</td></tr>' for num, label in rows)
         waits = f'<h2>Still waiting</h2>\n<table class="waits" cellspacing="0" cellpadding="0">\n{body}\n</table>\n<hr>'
 
@@ -360,6 +362,7 @@ def render(config: dict, result: dict) -> dict:
         "previously": entry_table(config, result["previously"]),
         "known_count": str(result["known_count"]),
         "leaked_text": leaked_at.strftime("%Y.%m.%d at %H:%M UTC"),
+        "blog_url": esc(config["blog_url"]),
         "og_image": "og-yes.png" if state == "yes" else "og-no.png",
         "paper_title": esc(config["paper_title"]),
         "paper_title_sha256": esc(config["paper_title_sha256"]),
