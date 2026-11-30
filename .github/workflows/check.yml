@@ -1,38 +1,50 @@
 name: check
 
+# How this keeps running every 10 minutes:
+#
+# GitHub's own scheduler did not start a single run in this repository's first
+# hours, so each run starts the next one. The "next" job waits out the interval
+# and then starts this workflow again. The wait is meant to come from a wait
+# timer on the "tick" environment (Settings > Environments > tick > Wait timer:
+# 9 minutes), which occupies no runner. Without that timer the job sleeps on
+# the runner for the same time instead, so the chain works either way.
+#
+# Any run started some other way (a push, "Run workflow", the schedule if it
+# ever fires, a repository_dispatch event of type "check") takes the chain
+# over: a waiting run that finds a newer run does not start another.
+
 on:
-  # GitHub's own scheduler did not start a single run in this repository's
-  # first hours, so an outside timer sends a "check" event every 10 minutes.
-  # The schedule stays as a second source, off the round minutes where
-  # GitHub's scheduler is busiest.
-  repository_dispatch:
-    types: [check]
-  schedule:
-    - cron: "7-59/10 * * * *"
+  workflow_dispatch:
   push:
     branches: [main]
-  workflow_dispatch:
+  schedule:
+    - cron: "7-59/10 * * * *"
+  repository_dispatch:
+    types: [check]
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: https://hasdjbposted.com/
+    outputs:
+      finished_at: ${{ steps.done.outputs.at }}
     steps:
       - uses: actions/checkout@v7
       - name: Test
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'push'
         run: python3 -m unittest discover -s tests
       # A failed check fails the job here, so the last published answer stays up.
       - name: Read the blog and build the page
@@ -54,3 +66,49 @@ jobs:
       - name: Deploy, second try
         if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5
+      - id: done
+        if: always()
+        run: echo "at=$(date +%s)" >> "$GITHUB_OUTPUT"
+
+  next:
+    needs: check
+    # Carry on even when the check failed. Never in a private repository: wait
+    # timers are not available there, and sleeping would use up paid minutes.
+    if: always() && !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: tick
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      FINISHED_AT: ${{ needs.check.outputs.finished_at }}
+      INTERVAL: 540
+    steps:
+      - name: Wait out what is left of the interval
+        run: |
+          now=$(date +%s)
+          left=$(( INTERVAL - (now - ${FINISHED_AT:-$now}) ))
+          if [ "$left" -gt 0 ]; then
+            echo "::notice::The tick environment has no wait timer (or a shorter one); sleeping ${left}s on the runner."
+            sleep "$left"
+          fi
+      - name: Start the next check
+        run: |
+          # Keep trying for half an hour, so that a GitHub API outage does not
+          # end the chain.
+          for try in $(seq 1 60); do
+            if latest=$(gh run list --workflow check.yml --limit 1 --json databaseId --jq '.[0].databaseId') && [ -n "$latest" ]; then
+              if [ "$latest" != "$GITHUB_RUN_ID" ]; then
+                echo "Run $latest started after this one and carries on from here."
+                exit 0
+              fi
+              if gh workflow run check.yml --ref "$GITHUB_REF_NAME"; then
+                exit 0
+              fi
+            fi
+            sleep 30
+          done
+          echo "::error::Could not start the next check for 30 minutes. The chain stops here; start it again with Run workflow."
+          exit 1

@@ -58,11 +58,19 @@ done
 ## Deploying
 
 `.github/workflows/check.yml` runs the check and publishes `dist/` to GitHub
-Pages. Two things start it every 10 minutes:
+Pages.
 
-- a timer outside GitHub that sends a `repository_dispatch` event of type
-  `check` (`POST /repos/OWNER/REPO/dispatches`, which needs a token with
-  write access to the repository's contents), and
-- GitHub's own schedule, which by itself proved unreliable: it may start runs
-  late or not at all, and it is switched off in a repository that has seen no
-  activity for 60 days.
+GitHub's own schedule proved unreliable here (it did not start one run in the
+repository's first hours), so each run starts the next one: after the check, a
+second job waits out the interval and then starts the workflow again. The wait
+should come from a wait timer on the `tick` environment (Settings >
+Environments > tick > Wait timer: 9 minutes), which occupies no runner. Without
+that timer the job sleeps on the runner instead.
+
+A run started any other way (a push, "Run workflow", the schedule, a
+`repository_dispatch` event of type `check`) takes the chain over, so there is
+only ever one. If the chain ever stops, "Run workflow" starts it again; the
+page says so itself once its last look is 90 minutes old.
+
+The chain is switched off in a private repository, where wait timers are not
+available and sleeping would use up paid minutes.
