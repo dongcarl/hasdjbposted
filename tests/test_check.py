@@ -101,7 +101,14 @@ class StateTest(unittest.TestCase):
         self.assertEqual(result["longest_gap"], 541)
         self.assertEqual(result["last_lattice"].slug, "20260630-risk.html")
         self.assertEqual(result["first_lattice"].slug, "20140213-ideal.html")
-        self.assertEqual(len(result["previously"]), 24)
+        listed = [e.slug for e in result["previously"]]
+        self.assertEqual(len(listed), 17)
+        for slug in ("20260630-risk.html", "20231003-countcorrectly.html", "20251004-weakened.html",
+                     "20240102-hybrid.html", "20140213-ideal.html"):
+            self.assertIn(slug, listed)
+        for slug in ("20260619-euroqci.html", "20250423-mceliece.html", "20220129-plagiarism.html",
+                     "20171017-collisions.html"):
+            self.assertNotIn(slug, listed)
 
     def test_new_entry_about_something_else(self):
         blog = Blog(self).add("20261201-test.html", "2026.12.01", "A test entry about compilers:",

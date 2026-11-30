@@ -46,11 +46,13 @@ TOPIC_TAGS = {
 }
 TOPIC_WORDS = re.compile(r"lattice|kyber|ml-?kem|ml-?dsa|dilithium|falcon|cyclotomic|ntru", re.I)
 
-# Which earlier entries are listed under "Previously".
-PQ_TAGS = {"pqcrypto", "lattices", "kyber", "ntru", "nistpqc", "hybrids", "modules"}
-PQ_WORDS = re.compile(r"lattice|kyber|post-quantum|mceliece|hybrid", re.I)
-LATTICE_TAGS = {"lattices", "kyber", "ntru", "modules"}
+# Which earlier entries are listed under "Previously": those on how safe
+# lattices and Kyber (ML-KEM) are, and those on using post-quantum cryptography
+# with or without an elliptic-curve layer ("hybrids").
+LATTICE_TAGS = {"lattices", "kyber", "modules"}
 LATTICE_WORDS = re.compile(r"lattice|kyber", re.I)
+HYBRID_TAGS = {"hybrids"}
+HYBRID_WORDS = re.compile(r"hybrid", re.I)
 
 
 class CheckFailed(Exception):
@@ -108,12 +110,12 @@ def post_text(page: str) -> str:
     return text_of(body[start:end])
 
 
-def is_pq(e: Entry) -> bool:
-    return bool(PQ_TAGS & set(e.tags)) or bool(PQ_WORDS.search(e.line))
-
-
 def is_lattice(e: Entry) -> bool:
     return bool(LATTICE_TAGS & set(e.tags)) or bool(LATTICE_WORDS.search(e.line))
+
+
+def is_hybrid(e: Entry) -> bool:
+    return bool(HYBRID_TAGS & set(e.tags)) or bool(HYBRID_WORDS.search(e.line))
 
 
 def about_the_paper(e: Entry, body: str, overrides: dict) -> bool:
@@ -256,7 +258,7 @@ def check(config: dict, blog: Blog, now: dt.datetime, previous: dict) -> dict:
         "newest": entries[0],
         "posts": posts,
         "matches": matches,
-        "previously": [e for e in old if is_pq(e)],
+        "previously": [e for e in old if is_lattice(e) or is_hybrid(e)],
         "last_lattice": lattice[0] if lattice else None,
         "first_lattice": lattice[-1] if lattice else None,
         "longest_gap": max(gaps),
